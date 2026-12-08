@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C2B2B">
+<title>J Barber</title>
+<meta name="description" content="Cartão digital da J Barber, barbearia na Barra dos Coqueiros - SE.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['Cinzel', 'Georgia', 'serif'],
+          sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        },
+        colors: {
+          marinho: '#0C2B2B',
+          ardosia: '#14423F',
+          creme: '#F3EAD8',
+          papel: '#F6F2E9',
+          vermelho: '#D93829',
+          azul: '#1E5AA8',
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    color: #FFFFFF;
+    min-height: 100vh;
+    background:
+      radial-gradient(120% 55% at 15% 0%, rgba(90,160,148,.26) 0%, rgba(90,160,148,0) 60%),
+      radial-gradient(100% 45% at 90% 55%, rgba(120,150,125,.16) 0%, rgba(120,150,125,0) 65%),
+      linear-gradient(180deg, #0B2A2A 0%, #11403E 42%, #1D4B45 72%, #2E4B3F 100%);
+    background-attachment: fixed;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .font-display { font-family: 'Cinzel', Georgia, serif; }
+  main { position: relative; z-index: 1; }
+
+  /* ============ BARBER POLE ============
+     Listras diagonais com período vertical de 80px.
+     O elemento interno desliza exatamente 80px por ciclo (só transform = leve no celular). */
+  .pole {
+    --p: 14.1421px;                       /* largura de cada faixa (80px * cos45° / 4) */
+    position: relative; overflow: hidden;
+    border-radius: 9999px;
+    background: #fff;
+    box-shadow: 0 0 0 2px #F3EAD8, 0 6px 16px rgba(0,0,0,.35);
+  }
+  .pole-stripes {
+    position: absolute; left: 0; right: 0; top: -80px; bottom: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      #D93829 0 var(--p),
+      #FFFFFF var(--p) calc(var(--p) * 2),
+      #1E5AA8 calc(var(--p) * 2) calc(var(--p) * 3),
+      #FFFFFF calc(var(--p) * 3) calc(var(--p) * 4)
+    );
+    animation: barberPoleScroll 2.4s linear infinite;
+    will-change: transform;
+  }
+  /* brilho cilíndrico */
+  .pole::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: linear-gradient(90deg, rgba(0,0,0,.35) 0%, rgba(255,255,255,.45) 28%, rgba(255,255,255,0) 55%, rgba(0,0,0,.32) 100%);
+  }
+  @keyframes barberPoleScroll {
+    from { transform: translateY(0); }
+    to   { transform: translateY(80px); }
+  }
+  .pole-cap { background: #F3EAD8; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+
+  .pole-bg {
+    position: fixed; top: 0; bottom: 0; z-index: 0; pointer-events: none;
+    right: max(0px, calc(50% - 240px));
+    width: 20px; opacity: .13; border-radius: 0;
+  }
+
+  /* Botões pílula */
+  .pill-btn {
+    display: flex; align-items: center; width: 100%;
+    padding: 0.95rem 1.4rem;
+    border: 1.5px solid #FFFFFF;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.04);
+    color: #FFFFFF; font-weight: 600; font-size: 1rem;
+    transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease;
+  }
+  .pill-btn .pill-icon { width: 1.5rem; height: 1.5rem; flex: none; display: grid; place-items: center; }
+  .pill-btn .pill-label { flex: 1; text-align: center; padding-right: 1.5rem; }
+  .pill-btn:hover { background: rgba(255,255,255,.12); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+  .pill-btn:active { transform: scale(.97); background: rgba(255,255,255,.2); }
+  .pill-btn.destaque { background: #D93829; border-color: #D93829; }
+  .pill-btn.destaque:hover { background: #e24534; }
+
+  .pill-sm {
+    display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap;
+    padding: .45rem .95rem;
+    border: 1px solid rgba(255,255,255,.85);
+    border-radius: 9999px;
+    font-size: .8rem; font-weight: 600; color: #fff;
+    transition: transform .2s ease, background-color .2s ease;
+  }
+  .pill-sm:hover { background: rgba(255,255,255,.16); transform: translateY(-1px); }
+  .pill-sm:active { transform: scale(.96); }
+
+  /* Cards glass */
+  .glass-card {
+    display: flex; align-items: center; gap: .9rem;
+    padding: .9rem 1rem;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: transform .2s ease, background-color .2s ease;
+  }
+  .glass-card:hover { background: rgba(255,255,255,.15); transform: translateY(-2px); }
+  .qr-btn {
+    flex: none; width: 2.75rem; height: 2.75rem; border-radius: 12px;
+    display: grid; place-items: center;
+    background: rgba(243,234,216,.12); border: 1px solid rgba(243,234,216,.4);
+    color: #F3EAD8;
+    transition: transform .2s ease, background-color .2s ease;
+  }
+  .qr-btn:hover { background: rgba(243,234,216,.24); }
+  .qr-btn:active { transform: scale(.92); }
+
+  /* Tabela de serviços */
+  .svc-card {
+    background: #F6F2E9; color: #0C2B2B;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.3);
+    cursor: zoom-in; position: relative; overflow: hidden;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .svc-card:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(0,0,0,.38); }
+  .svc-card:active { transform: scale(.985); }
+  .svc-name { font-family: 'Cinzel', Georgia, serif; font-weight: 700; color: #0C2B2B; }
+  .svc-price { color: #D93829; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .svc-item { border-bottom: 1px solid rgba(15,35,46,.14); padding-bottom: .65rem; }
+  .svc-stripe {
+    height: 6px;
+    background: repeating-linear-gradient(-45deg, #D93829 0 8px, #fff 8px 16px, #1E5AA8 16px 24px, #fff 24px 32px);
+  }
+
+  /* Modais */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50;
+    display: none; align-items: center; justify-content: center;
+    padding: 1rem; background: rgba(4, 24, 22, .78);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  }
+  .overlay.open { display: flex; animation: fadeIn .2s ease; }
+  .sheet { animation: pop .25s cubic-bezier(.2,.9,.3,1.2); }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+
+  .copy-btn {
+    width: 100%; padding: .85rem 1rem; border-radius: 9999px;
+    background: #0C2B2B; color: #fff; font-weight: 600;
+    transition: transform .15s ease, background-color .2s ease;
+  }
+  .copy-btn:hover { background: #14423F; }
+  .copy-btn:active { transform: scale(.97); }
+  .copy-btn.ok { background: #1E5AA8; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 70;
+    background: #F3EAD8; color: #0C2B2B; font-weight: 600; font-size: .9rem;
+    padding: .65rem 1.2rem; border-radius: 9999px; box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  :focus-visible { outline: 2px solid #F3EAD8; outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+
+<body>
+<!-- Barber pole discreto no fundo (lateral direita) -->
+<div class="pole pole-bg" aria-hidden="true"><div class="pole-stripes"></div></div>
+
+<main class="mx-auto w-full max-w-[480px] px-5 pb-10 pt-10">
+
+  <!-- A. HERO -->
+  <header class="flex flex-col items-center text-center">
+    <div class="flex items-center justify-center gap-5">
+      <!-- poste esquerdo -->
+      <div class="flex flex-col items-center" aria-hidden="true">
+        <div class="pole-cap h-2 w-7"></div>
+        <div class="pole h-24 w-5" style="border-radius:4px"><div class="pole-stripes"></div></div>
+        <div class="pole-cap h-2 w-7"></div>
+      </div>
+
+      <!-- LOGO: para usar a logo oficial, troque o conteúdo desta div por:
+           <img src="logo.png" alt="Logo J Barber" class="h-full w-full object-cover"> -->
+      <div id="logo" class="grid h-28 w-28 flex-none place-items-center overflow-hidden rounded-full bg-marinho shadow-[0_8px_24px_rgba(0,0,0,.4)] ring-2 ring-creme ring-offset-4 ring-offset-[#123a38]">
+        <span class="font-display text-4xl font-bold tracking-wide text-creme">JB</span>
+      </div>
+
+      <!-- poste direito -->
+      <div class="flex flex-col items-center" aria-hidden="true">
+        <div class="pole-cap h-2 w-7"></div>
+        <div class="pole h-24 w-5" style="border-radius:4px"><div class="pole-stripes"></div></div>
+        <div class="pole-cap h-2 w-7"></div>
+      </div>
+    </div>
+
+    <h1 class="font-display mt-5 text-4xl font-bold tracking-[.12em] text-creme">J BARBER</h1>
+    <p class="mt-1 text-[.7rem] font-semibold uppercase tracking-[.35em] text-white/60">Barbearia</p>
+    <p class="mt-3 max-w-[22rem] text-[.95rem] leading-relaxed text-white/90">
+      Cortes clássicos, degradê na régua, barba e cuidado masculino na Barra dos Coqueiros - SE.
+    </p>
+
+    <button id="btn-vcard" type="button" class="pill-sm mt-5">Salvar Contato 📞</button>
+  </header>
+
+  <!-- B. BOTÕES PRINCIPAIS -->
+  <nav class="mt-8 flex flex-col gap-3.5" aria-label="Links principais">
+    <a id="link-agenda" class="pill-btn destaque" target="_blank" rel="noopener">
+      <span class="pill-icon"><svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="M9 14.5l2 2 4-4"/></svg></span>
+      <span class="pill-label">Agendar Horário</span>
+    </a>
+
+    <a id="link-whatsapp" class="pill-btn" target="_blank" rel="noopener">
+      <span class="pill-icon"><svg viewBox="0 0 24 24" class="h-6 w-6" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></span>
+      <span class="pill-label">WhatsApp</span>
+    </a>
+
+    <a id="link-instagram" class="pill-btn" target="_blank" rel="noopener">
+      <span class="pill-icon"><svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg></span>
+      <span class="pill-label">Instagram</span>
+    </a>
+
+    <a id="link-maps" class="pill-btn" target="_blank" rel="noopener">
+      <span class="pill-icon"><svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+      <span class="pill-label">Localização</span>
+    </a>
+
+    <a id="link-google" class="pill-btn" target="_blank" rel="noopener">
+      <span class="pill-icon"><span class="grid h-6 w-6 place-items-center rounded-full bg-white"><svg viewBox="0 0 48 48" class="h-4 w-4" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span></span>
+      <span class="pill-label">Avalie no Google</span>
+    </a>
+  </nav>
+
+  <!-- C. CARDS UTILITÁRIOS -->
+  <section class="mt-7 flex flex-col gap-3" aria-label="Wi-Fi e Pix">
+    <div class="glass-card">
+      <span class="grid h-11 w-11 flex-none place-items-center rounded-full bg-azul text-white">
+        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5.5 12.4a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.2" r="1" fill="currentColor"/></svg>
+      </span>
+      <div class="min-w-0 flex-1 text-center">
+        <p class="font-semibold leading-tight">Acessar Wi-Fi</p>
+        <p id="wifi-subtitle" class="mt-0.5 truncate text-sm text-white/75"></p>
+      </div>
+      <button type="button" id="btn-wifi" class="qr-btn" aria-label="Abrir QR Code do Wi-Fi">
+        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg>
+      </button>
+    </div>
+
+    <div class="glass-card">
+      <span class="grid h-11 w-11 flex-none place-items-center rounded-full bg-vermelho text-white">
+        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l4.4 4.4-4.4 4.4-4.4-4.4z"/><path d="M12 12.4l4.4 4.4-4.4 4.4-4.4-4.4z"/><path d="M3.4 8.4l3.6 3.6-3.6 3.6M20.6 8.4L17 12l3.6 3.6"/></svg>
+      </span>
+      <div class="min-w-0 flex-1 text-center">
+        <p class="font-semibold leading-tight">Pagar com Pix</p>
+        <p id="pix-subtitle" class="mt-0.5 truncate text-sm text-white/75"></p>
+      </div>
+      <button type="button" id="btn-pix" class="qr-btn" aria-label="Abrir QR Code do Pix">
+        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- D. SERVIÇOS -->
+  <section class="mt-10" aria-labelledby="t-servicos">
+    <div class="mb-3 flex items-center justify-between gap-3">
+      <h2 id="t-servicos" class="font-display text-2xl font-semibold tracking-wide text-creme">Nossos Serviços</h2>
+      <a id="link-agenda2" class="pill-sm" target="_blank" rel="noopener">Agendar agora →</a>
+    </div>
+
+    <div id="svc-card" class="svc-card" role="button" tabindex="0" aria-label="Ampliar tabela de serviços">
+      <div class="svc-stripe"></div>
+      <div class="p-5">
+        <div class="mb-4 text-center">
+          <p class="font-display text-xl font-bold tracking-[.14em] text-marinho">J BARBER</p>
+          <p class="text-[.65rem] font-semibold uppercase tracking-[.3em] text-vermelho">Tabela de serviços</p>
+        </div>
+        <div id="svc-grid" class="grid grid-cols-2 gap-x-5 gap-y-4"></div>
+        <p class="mt-4 text-center text-[.65rem] text-marinho/55">Toque para ampliar · valores ilustrativos</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- E. EQUIPE -->
+  <section class="mt-10" aria-labelledby="t-equipe">
+    <div class="mb-3 flex items-center justify-between gap-3">
+      <h2 id="t-equipe" class="font-display text-2xl font-semibold tracking-wide text-creme">Nossa Equipe</h2>
+      <a id="link-equipe" class="pill-sm" target="_blank" rel="noopener">Conheça a J Barber →</a>
+    </div>
+
+    <!-- FOTO: para usar uma foto real, troque o SVG por:
+         <img src="equipe.jpg" alt="Equipe da J Barber" class="h-full w-full object-cover"> -->
+    <div class="aspect-[4/5] w-full overflow-hidden rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,.35)]" id="foto-equipe">
+      <svg viewBox="0 0 400 500" class="h-full w-full" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustração de uma cadeira de barbeiro">
+        <defs>
+          <linearGradient id="pared" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14423F"/><stop offset="1" stop-color="#0C2B2B"/></linearGradient>
+          <pattern id="listras" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="22" height="22" fill="#F3EAD8"/><rect width="11" height="22" fill="#D93829"/></pattern>
+        </defs>
+        <rect width="400" height="500" fill="url(#pared)"/>
+        <!-- espelho -->
+        <rect x="110" y="50" width="180" height="230" rx="90" fill="#0C2B2B" stroke="#F3EAD8" stroke-width="6"/>
+        <rect x="124" y="64" width="152" height="202" rx="76" fill="#2A5A55"/>
+        <path d="M150 90c20-14 40-18 70-10" stroke="#F3EAD8" stroke-width="4" fill="none" opacity=".35" stroke-linecap="round"/>
+        <!-- balcão -->
+        <rect x="0" y="400" width="400" height="100" fill="#07201F"/>
+        <rect x="0" y="396" width="400" height="8" fill="#F3EAD8"/>
+        <!-- cadeira -->
+        <rect x="140" y="300" width="120" height="30" rx="10" fill="#D93829"/>
+        <rect x="150" y="180" width="100" height="130" rx="22" fill="#D93829"/>
+        <rect x="132" y="262" width="22" height="64" rx="8" fill="#F3EAD8"/><rect x="246" y="262" width="22" height="64" rx="8" fill="#F3EAD8"/>
+        <rect x="190" y="330" width="20" height="50" fill="#F3EAD8"/>
+        <ellipse cx="200" cy="388" rx="64" ry="10" fill="#F3EAD8"/>
+        <!-- navalha -->
+        <g transform="translate(300 420) rotate(-20)"><rect x="0" y="0" width="70" height="12" rx="4" fill="#F3EAD8"/><rect x="40" y="2" width="34" height="8" rx="3" fill="#1E5AA8"/></g>
+        <!-- poste -->
+        <rect x="40" y="120" width="26" height="270" rx="13" fill="url(#listras)"/>
+        <rect x="34" y="112" width="38" height="14" rx="7" fill="#F3EAD8"/><rect x="34" y="384" width="38" height="14" rx="7" fill="#F3EAD8"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- F. RODAPÉ -->
+  <footer class="mt-10 flex flex-col items-center gap-2 text-center">
+    <svg viewBox="0 0 24 24" class="h-5 w-5 text-creme/80" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>
+    <p class="text-xs tracking-wide text-white/60">J Barber • Barra dos Coqueiros - SE</p>
+  </footer>
+</main>
+
+<!-- MODAL QR (Wi-Fi / Pix) -->
+<div id="qr-modal" class="overlay" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+  <div class="sheet w-full max-w-[360px] rounded-3xl bg-papel p-6 text-marinho shadow-2xl">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h3 id="qr-title" class="font-display text-xl font-bold"></h3>
+        <p id="qr-sub" class="truncate text-sm text-marinho/70"></p>
+      </div>
+      <button type="button" data-close class="grid h-9 w-9 flex-none place-items-center rounded-full bg-marinho/10 text-lg leading-none transition hover:bg-marinho/20" aria-label="Fechar">✕</button>
+    </div>
+
+    <div id="qr-box" class="mx-auto mt-5 grid h-[220px] w-[220px] place-items-center rounded-2xl bg-white p-3 shadow-inner"></div>
+    <p id="qr-hint" class="mt-3 text-center text-xs text-marinho/60"></p>
+
+    <div class="mt-4 rounded-xl border border-marinho/15 bg-white px-4 py-3">
+      <label id="qr-label" for="qr-input" class="text-[.65rem] font-semibold uppercase tracking-widest text-vermelho"></label>
+      <input id="qr-input" type="text" autocomplete="off" spellcheck="false" placeholder="Digite a senha da rede"
+             class="mt-0.5 w-full bg-transparent text-sm font-semibold text-marinho outline-none placeholder:font-normal placeholder:text-marinho/40">
+      <p id="qr-value" class="mt-0.5 break-all text-sm font-semibold"></p>
+    </div>
+    <button type="button" id="qr-copy" class="copy-btn mt-4"></button>
+  </div>
+</div>
+
+<!-- LIGHTBOX SERVIÇOS -->
+<div id="lightbox" class="overlay" role="dialog" aria-modal="true" aria-label="Tabela de serviços ampliada" style="align-items:flex-start;overflow-y:auto">
+  <button type="button" data-close class="fixed right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-white text-lg text-marinho shadow-lg" style="top:calc(1rem + env(safe-area-inset-top,0px))" aria-label="Fechar">✕</button>
+  <div id="lightbox-content" class="sheet mx-auto my-8 w-full max-w-[560px]"></div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite">Copiado!</div>
+
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO — edite apenas este bloco
+   ===================================================================== */
+const CONFIG = {
+  nome: 'J Barber',
+  telefoneE164: '+5579988648818',
+  agenda: 'https://agendas.link/jbarbearia?utm_source=ig&utm_medium=social&utm_content=link_in_bio',
+  whatsapp: 'https://wa.me/5579988648818',
+  instagram: 'https://www.instagram.com/jbarbeariaa?jplx=MWxiOG1ldWx5bTd3dA==',
+
+  // Localização: troque pelo endereço exato da rua quando quiser
+  // (ex.: 'J Barber, Rua X, 123, Barra dos Coqueiros, Sergipe')
+  buscaMapa: 'J Barber Barra dos Coqueiros Sergipe',
+
+  // Cole aqui o link de avaliação do Google Meu Negócio
+  // (formato: https://search.google.com/local/writereview?placeid=SEU_PLACE_ID)
+  avaliacaoGoogle: 'https://search.google.com/local/writereview?placeid=SEU_PLACE_ID',
+
+  // Wi-Fi: o cliente também pode digitar/alterar a senha direto no modal.
+  wifi: {
+    ssid: 'J Barber Clientes',
+    senha: '',            // ← coloque a senha aqui (deixe vazio se a rede for aberta)
+    seguranca: 'WPA',
+  },
+
+  // Pix: preencha a chave quando tiver (CPF/CNPJ, e-mail, telefone +55... ou chave aleatória)
+  pix: {
+    subtitulo: 'J Barber - Barra dos Coqueiros',
+    chave: '',            // ← coloque a chave Pix aqui
+    nomeRecebedor: 'J Barber',
+    cidade: 'Barra dos Coqueiros',
+  },
+};
+
+/* Serviços (preços ilustrativos — edite à vontade): [nome, descrição, preço] */
+const SERVICOS = [
+  ['Corte Social / Degradê', 'Tesoura ou máquina, na régua', '40,00'],
+  ['Barba Terapia', 'Toalha quente e navalha', '30,00'],
+  ['Corte + Barba', 'O combo completo', '65,00'],
+  ['Sobrancelha', 'Na navalha ou pinça', '15,00'],
+  ['Pezinho / Acabamento', 'Contorno e limpeza', '15,00'],
+  ['Pigmentação / Luzes', 'Sob consulta', '60,00'],
+];
+/* ===================================================================== */
+
+const $ = (s) => document.querySelector(s);
+
+/* ---------- Links e textos ---------- */
+$('#link-agenda').href = CONFIG.agenda;
+$('#link-agenda2').href = CONFIG.agenda;
+$('#link-whatsapp').href = CONFIG.whatsapp;
+$('#link-instagram').href = CONFIG.instagram;
+$('#link-equipe').href = CONFIG.instagram;
+$('#link-maps').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONFIG.buscaMapa);
+$('#link-google').href = CONFIG.avaliacaoGoogle;
+$('#wifi-subtitle').textContent = CONFIG.wifi.ssid;
+$('#pix-subtitle').textContent = CONFIG.pix.subtitulo;
+
+/* ---------- Salvar contato (.vcf) ---------- */
+$('#btn-vcard').addEventListener('click', () => {
+  const vcf = [
+    'BEGIN:VCARD', 'VERSION:3.0',
+    'FN:' + CONFIG.nome, 'ORG:' + CONFIG.nome + ' Barbearia',
+    'TEL;TYPE=CELL,VOICE,WORK:' + CONFIG.telefoneE164,
+    'URL:' + CONFIG.instagram,
+    'ADR;TYPE=WORK:;;;Barra dos Coqueiros;SE;;Brasil',
+    'END:VCARD',
+  ].join('\r\n');
+  const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'j-barber.vcf';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast('Contato baixado!');
+});
+
+/* ---------- Toast e copiar ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+async function copiar(texto) {
+  try { await navigator.clipboard.writeText(texto); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+    ta.remove(); return ok;
+  }
+}
+
+/* ---------- QR code ---------- */
+function desenharQR(texto) {
+  const box = $('#qr-box'); box.innerHTML = '';
+  if (!texto) {
+    box.innerHTML = '<p class="px-3 text-center text-sm text-marinho/60">QR Code disponível assim que a informação for cadastrada.</p>';
+    return;
+  }
+  if (typeof QRCode === 'undefined') { box.textContent = 'QR indisponível'; return; }
+  new QRCode(box, { text: texto, width: 196, height: 196, colorDark: '#0C2B2B', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.M });
+}
+
+/* Wi-Fi: WIFI:T:WPA;S:rede;P:senha;; */
+const escWifi = (s) => String(s).replace(/([\\;,:"])/g, '\\$1');
+function wifiPayload(senha) {
+  const w = CONFIG.wifi;
+  if (!senha || w.seguranca === 'nopass') return `WIFI:T:nopass;S:${escWifi(w.ssid)};;`;
+  return `WIFI:T:${w.seguranca};S:${escWifi(w.ssid)};P:${escWifi(senha)};;`;
+}
+
+/* Pix estático (BR Code) com CRC16 */
+const tlv = (id, v) => id + String(v.length).padStart(2, '0') + v;
+const semAcento = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+function crc16(str) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+function pixPayload() {
+  const p = CONFIG.pix;
+  if (!p.chave) return '';
+  const conta = tlv('00', 'br.gov.bcb.pix') + tlv('01', p.chave.trim());
+  const base =
+    tlv('00', '01') + tlv('01', '11') + tlv('26', conta) + tlv('52', '0000') + tlv('53', '986') +
+    tlv('58', 'BR') + tlv('59', semAcento(p.nomeRecebedor).toUpperCase().slice(0, 25)) +
+    tlv('60', semAcento(p.cidade).toUpperCase().slice(0, 15)) + tlv('62', tlv('05', '***')) + '6304';
+  return base + crc16(base);
+}
+
+/* ---------- Modal QR ---------- */
+let valorAtual = '';
+function abrirModal({ titulo, sub, label, copyTxt, hint, editavel, valor, qr }) {
+  $('#qr-title').textContent = titulo;
+  $('#qr-sub').textContent = sub;
+  $('#qr-label').textContent = label;
+  $('#qr-hint').textContent = hint;
+
+  const input = $('#qr-input'), fixo = $('#qr-value'), btn = $('#qr-copy');
+  input.hidden = !editavel; fixo.hidden = editavel;
+  if (editavel) { input.value = valor; } else { fixo.textContent = valor || '— não configurado —'; }
+  valorAtual = valor;
+  btn.textContent = copyTxt; btn.dataset.label = copyTxt; btn.classList.remove('ok');
+  btn.disabled = !valor; btn.style.opacity = valor ? '1' : '.5';
+  desenharQR(qr);
+  abrir('#qr-modal');
+}
+$('#btn-wifi').addEventListener('click', () => abrirModal({
+  titulo: 'Acessar Wi-Fi', sub: 'Rede: ' + CONFIG.wifi.ssid,
+  label: 'Senha', copyTxt: 'Copiar Senha', editavel: true,
+  valor: CONFIG.wifi.senha, qr: wifiPayload(CONFIG.wifi.senha),
+  hint: 'Aponte a câmera do celular para conectar na hora.',
+}));
+$('#btn-pix').addEventListener('click', () => abrirModal({
+  titulo: 'Pagar com Pix', sub: CONFIG.pix.subtitulo,
+  label: 'Chave Pix', copyTxt: 'Copiar Chave Pix', editavel: false,
+  valor: CONFIG.pix.chave, qr: pixPayload(),
+  hint: 'Abra o app do seu banco e escaneie para pagar.',
+}));
+/* Senha editável: atualiza QR e botão na hora */
+$('#qr-input').addEventListener('input', (e) => {
+  valorAtual = e.target.value;
+  const btn = $('#qr-copy'); btn.disabled = !valorAtual; btn.style.opacity = valorAtual ? '1' : '.5';
+  desenharQR(wifiPayload(valorAtual));
+});
+$('#qr-copy').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  if (!valorAtual) return;
+  const ok = await copiar(valorAtual);
+  btn.textContent = ok ? 'Copiado! ✓' : 'Não foi possível copiar';
+  btn.classList.toggle('ok', ok);
+  if (ok) toast('Copiado!');
+  setTimeout(() => { btn.textContent = btn.dataset.label; btn.classList.remove('ok'); }, 1800);
+});
+
+/* ---------- Tabela de serviços + lightbox ---------- */
+function renderServicos(alvo, ampliado) {
+  alvo.innerHTML = SERVICOS.map(([n, d, p]) => `
+    <div class="svc-item">
+      <h3 class="svc-name ${ampliado ? 'text-lg' : 'text-[.8rem]'} leading-tight">${n}</h3>
+      <p class="mt-0.5 ${ampliado ? 'text-sm' : 'text-[.68rem]'} leading-snug text-marinho/60">${d}</p>
+      <p class="svc-price mt-1 ${ampliado ? 'text-lg' : 'text-[.9rem]'}">R$ ${p}</p>
+    </div>`).join('');
+}
+renderServicos($('#svc-grid'), false);
+
+function abrirServicos() {
+  const clone = $('#svc-card').cloneNode(true);
+  clone.removeAttribute('id'); clone.removeAttribute('role'); clone.removeAttribute('tabindex');
+  clone.style.cursor = 'default'; clone.style.transform = 'none';
+  const grid = clone.querySelector('#svc-grid');
+  renderServicos(grid, true); grid.removeAttribute('id');
+  grid.classList.remove('gap-y-4'); grid.classList.add('gap-y-6');
+  const nota = clone.querySelector('p:last-child'); if (nota) nota.textContent = 'Valores ilustrativos · sujeitos a alteração';
+  const c = $('#lightbox-content'); c.innerHTML = ''; c.appendChild(clone);
+  abrir('#lightbox');
+}
+$('#svc-card').addEventListener('click', abrirServicos);
+$('#svc-card').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirServicos(); } });
+
+/* ---------- Abrir / fechar overlays ---------- */
+function abrir(sel) { $(sel).classList.add('open'); document.body.style.overflow = 'hidden'; }
+function fecharTodos() {
+  document.querySelectorAll('.overlay.open').forEach((o) => o.classList.remove('open'));
+  document.body.style.overflow = '';
+}
+document.querySelectorAll('.overlay').forEach((o) => {
+  o.addEventListener('click', (e) => { if (e.target === o || e.target.closest('[data-close]')) fecharTodos(); });
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharTodos(); });
+</script>
+</body>
+</html>
